@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070709" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Voidforge — Studio Streaming Experience</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --vf-bg: #070709;
+      --vf-a1: #e11d48;
+      --vf-a2: #fb7185;
+      --vf-a1-rgb: 225, 29, 72;
+      --vf-orb-1: rgba(225, 29, 72, 0.16);
+      --vf-orb-2: rgba(124, 58, 237, 0.14);
+      --vf-orb-3: rgba(15, 23, 42, 0.55);
+      --vf-border: rgba(255, 255, 255, 0.08);
+      --vf-border-hover: rgba(255, 255, 255, 0.18);
+      --vf-surface: rgba(15, 15, 21, 0.68);
+      --vf-surface-elevated: rgba(22, 22, 30, 0.78);
+    }
+
+    body[data-theme="violet"] {
+      --vf-a1: #8b5cf6;
+      --vf-a2: #c4b5fd;
+      --vf-a1-rgb: 139, 92, 246;
+      --vf-orb-1: rgba(139, 92, 246, 0.19);
+      --vf-orb-2: rgba(6, 182, 212, 0.12);
+    }
+    body[data-theme="cyan"] {
+      --vf-a1: #06b6d4;
+      --vf-a2: #67e8f9;
+      --vf-a1-rgb: 6, 182, 212;
+      --vf-orb-1: rgba(6, 182, 212, 0.16);
+      --vf-orb-2: rgba(59, 130, 246, 0.14);
+    }
+    body[data-theme="amber"] {
+      --vf-a1: #f59e0b;
+      --vf-a2: #fcd34d;
+      --vf-a1-rgb: 245, 158, 11;
+      --vf-orb-1: rgba(245, 158, 11, 0.16);
+      --vf-orb-2: rgba(234, 88, 12, 0.12);
+    }
+    body[data-theme="emerald"] {
+      --vf-a1: #10b981;
+      --vf-a2: #6ee7b7;
+      --vf-a1-rgb: 16, 185, 129;
+      --vf-orb-1: rgba(16, 185, 129, 0.16);
+      --vf-orb-2: rgba(20, 184, 166, 0.12);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background-color: var(--vf-bg);
+      color: #f4f4f6;
+      overflow-x: hidden;
+      min-height: 100vh;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    /* Subtle animated ambient color orbs */
+    @keyframes floatOrbA {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(4vw, 3vh, 0) scale(1.08); }
+    }
+    @keyframes floatOrbB {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-4vw, -3vh, 0) scale(1.06); }
+    }
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      pointer-events: none;
+      filter: blur(110px);
+      z-index: 0;
+      transition: background 0.6s ease;
+    }
+    #ambient-orb-1 {
+      width: 520px; height: 520px; top: -180px; left: -120px;
+      background: var(--vf-orb-1);
+      animation: floatOrbA 18s ease-in-out infinite;
+    }
+    #ambient-orb-2 {
+      width: 480px; height: 480px; bottom: -160px; right: -100px;
+      background: var(--vf-orb-2);
+      animation: floatOrbB 22s ease-in-out infinite;
+    }
+
+    /* Studio glass surfaces */
+    .glass-panel {
+      background: var(--vf-surface);
+      backdrop-filter: blur(28px) saturate(140%);
+      -webkit-backdrop-filter: blur(28px) saturate(140%);
+      border: 1px solid var(--vf-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 64px rgba(0, 0, 0, 0.52);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.045);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--vf-border);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .glass-pill:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: var(--vf-border-hover);
+    }
+
+    .glass-card {
+      background: rgba(18, 18, 24, 0.62);
+      border: 1px solid var(--vf-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 28px rgba(0, 0, 0, 0.35);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.28s ease;
+    }
+    .glass-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(var(--vf-a1-rgb), 0.45);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 42px rgba(0, 0, 0, 0.62), 0 0 24px rgba(var(--vf-a1-rgb), 0.14);
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--vf-a1) 0%, rgba(var(--vf-a1-rgb), 0.78) 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 24px rgba(var(--vf-a1-rgb), 0.3);
+      transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-accent:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-accent:active { transform: translateY(0) scale(0.98); }
+
+    body[data-theme="amber"] .btn-accent,
+    body[data-theme="cyan"] .btn-accent { color: #050507; font-weight: 700; }
+
+    .accent-text { color: var(--vf-a2); }
+    .accent-bar { background: linear-gradient(90deg, var(--vf-a1), var(--vf-a2)); }
+
+    /* Ken Burns gentle zoom for Hero artwork */
+    @keyframes kenBurns {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      100% { transform: scale(1.07) translate3d(-1%, -1%, 0); }
+    }
+    .hero-bg-animate {
+      animation: kenBurns 18s ease-in-out infinite alternate;
+    }
+
+    /* Stylized Top 10 numerals */
+    .top10-numeral {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(4.75rem, 7vw, 6.75rem);
+      font-weight: 800;
+      line-height: 0.76;
+      letter-spacing: -0.07em;
+      color: rgba(7, 7, 9, 0.55);
+      -webkit-text-stroke: 2px rgba(255, 255, 255, 0.22);
+      user-select: none;
+      transition: -webkit-text-stroke-color 0.25s ease, transform 0.25s ease;
+    }
+    .top10-card:hover .top10-numeral {
+      -webkit-text-stroke-color: rgba(var(--vf-a1-rgb), 0.75);
+      transform: translateX(-2px);
+    }
+
+    /* Skeleton shimmer */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .skeleton {
+      background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.03) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.6s infinite linear;
+    }
+
+    /* Pure swipeable rails (no arrow buttons) */
+    .swipe-rail {
+      display: flex;
+      gap: 0.875rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      cursor: grab;
+      padding-bottom: 0.5rem;
+      padding-top: 0.25rem;
+    }
+    .swipe-rail:active { cursor: grabbing; }
+    .swipe-rail > * { scroll-snap-align: start; flex: 0 0 auto; }
+
+    .hero-swipe-stage {
+      touch-action: pan-y pinch-zoom;
+      cursor: grab;
+      user-select: none;
+    }
+    .hero-swipe-stage:active { cursor: grabbing; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 9999px; }
+
+    /* Collapsible desktop left rail */
+    #left-rail { width: 72px; transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+    #left-rail.is-expanded { width: 212px; }
+    #left-rail .rail-label { opacity: 0; width: 0; overflow: hidden; white-space: nowrap; transition: opacity 0.2s ease, width 0.2s ease; }
+    #left-rail.is-expanded .rail-label { opacity: 1; width: auto; }
+
+    /* Native Fullscreen */
+    #player-shell-wrap:fullscreen,
+    #player-shell-wrap:-webkit-full-screen,
+    #player-shell-wrap:-ms-fullscreen {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-width: none;
+      border-radius: 0;
+      background: #000;
+    }
+
+    /* Guaranteed viewport-locked CSS pseudo-fullscreen fallback */
+    #player-shell-wrap.is-pseudo-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 99999 !important;
+      width: 100vw !important;
+      height: 100dvh !important;
+      max-width: none !important;
+      aspect-ratio: auto !important;
+      border-radius: 0 !important;
+      background: #000 !important;
+    }
+
+    .safe-pb { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-white/20 selection:text-white" data-theme="crimson">
+
+  <!-- Ambient Color Orbs -->
+  <div id="ambient-orb-1" class="ambient-orb" aria-hidden="true"></div>
+  <div id="ambient-orb-2" class="ambient-orb" aria-hidden="true"></div>
+
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden sticky top-0 z-40 px-3 pt-3 pb-1">
+    <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <button onclick="switchTab('home')" class="flex items-center gap-2.5 shrink-0">
+        <span class="w-8 h-8 rounded-xl bg-black/60 border border-white/10 flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 32 32" fill="none">
+            <path d="M4 6L12.5 26H16L10.5 6H4Z" fill="#f4f4f5"/>
+            <path d="M28 6L19.5 26H16L21.5 6H28Z" fill="#a1a1aa"/>
+            <path d="M12.2 10L16 22.5L19.8 10L16 13.5L12.2 10Z" fill="currentColor" class="accent-text"/>
+          </svg>
+        </span>
+        <span class="font-display text-sm font-extrabold tracking-[0.14em] text-white">VOIDFORGE</span>
+      </button>
+      <div class="flex items-center gap-1.5">
+        <button onclick="openCommandPalette()" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center text-zinc-200" aria-label="Search">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+        </button>
+        <button onclick="openSettingsModal()" class="w-9 h-9 rounded-full glass-pill flex items-center justify-center text-zinc-200" aria-label="Settings">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3-Panel Desktop Shell -->
+  <div class="relative z-10 max-w-[1680px] mx-auto p-3 sm:p-4 lg:p-5 flex gap-4 lg:gap-5 items-start pb-28 lg:pb-12">
+
+    <!-- Panel 1: Collapsible Left Navigation Rail -->
+    <aside id="left-rail" class="hidden lg:flex flex-col sticky top-5 shrink-0 glass-panel rounded-[28px] py-4 px-3 gap-5 z-30 min-h-[calc(100vh-2.5rem)]">
+      <div class="flex items-center justify-between gap-2 px-1">
+        <button onclick="switchTab('home')" class="flex items-center gap-3 min-w-0">
+          <span class="w-10 h-10 rounded-2xl bg-black/60 border border-white/10 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none">
+              <path d="M4 6L12.5 26H16L10.5 6H4Z" fill="#f4f4f5"/>
+              <path d="M28 6L19.5 26H16L21.5 6H28Z" fill="#a1a1aa"/>
+              <path d="M12.2 10L16 22.5L19.8 10L16 13.5L12.2 10Z" fill="currentColor" class="accent-text"/>
+            </svg>
+          </span>
+          <span class="rail-label font-display text-sm font-extrabold tracking-[0.14em] text-white">VOIDFORGE</span>
+        </button>
+      </div>
+
+      <nav class="flex flex-col gap-1.5 w-full">
+        <button data-tab="home" onclick="switchTab('home')" class="rail-btn w-full h-11 px-3 rounded-2xl flex items-center gap-3 btn-accent" title="Home">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span class="rail-label text-sm font-semibold">Home</span>
+        </button>
+        <button data-tab="movies" onclick="switchTab('movies')" class="rail-btn w-full h-11 px-3 rounded-2xl flex items-center gap-3 text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-all" title="Movies">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>
+          <span class="rail-label text-sm font-medium">Movies</span>
+        </button>
+        <button data-tab="series" onclick="switchTab('series')" class="rail-btn w-full h-11 px-3 rounded-2xl flex items-center gap-3 text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-all" title="Series">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          <span class="rail-label text-sm font-medium">Series</span>
+        </button>
+        <button data-tab="mylist" onclick="switchTab('mylist')" class="rail-btn relative w-full h-11 px-3 rounded-2xl flex items-center gap-3 text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-all" title="Watchlist">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+          <span class="rail-label text-sm font-medium">Watchlist</span>
+          <span id="rail-list-badge" class="hidden ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/15 text-white">0</span>
+        </button>
+        <button onclick="openCommandPalette()" class="w-full h-11 px-3 rounded-2xl flex items-center gap-3 text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-all" title="Search (Ctrl+K)">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+          <span class="rail-label text-sm font-medium">Search</span>
+        </button>
+      </nav>
+
+      <div class="mt-auto pt-4 border-t border-white/[0.08] flex flex-col gap-1.5">
+        <button onclick="openSettingsModal()" class="w-full h-11 px-3 rounded-2xl flex items-center gap-3 text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-all" title="Settings">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span class="rail-label text-sm font-medium">Settings</span>
+        </button>
+        <button onclick="toggleLeftRail()" class="w-full h-10 px-3 rounded-2xl flex items-center gap-3 text-zinc-500 hover:text-zinc-200 hover:bg-white/[0.04] transition-all" title="Toggle sidebar">
+          <svg id="rail-collapse-icon" class="w-4 h-4 shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+          <span class="rail-label text-xs font-medium">Collapse</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Panel 2: Fluid Central Stage -->
+    <main class="flex-1 min-w-0 glass-panel rounded-[28px] p-4 sm:p-6 lg:p-7 space-y-8">
+      <!-- Top Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
+          <button data-pill="home" onclick="switchTab('home')" class="cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold shrink-0 btn-accent">Discover</button>
+          <button data-pill="movies" onclick="switchTab('movies')" class="cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium shrink-0 text-zinc-400 hover:text-white glass-pill">Movies</button>
+          <button data-pill="series" onclick="switchTab('series')" class="cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium shrink-0 text-zinc-400 hover:text-white glass-pill">Series</button>
+          <button data-pill="Action" onclick="filterByGenreTab('Action')" class="cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium shrink-0 text-zinc-400 hover:text-white glass-pill">Action</button>
+          <button data-pill="Sci-Fi" onclick="filterByGenreTab('Sci-Fi')" class="cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium shrink-0 text-zinc-400 hover:text-white glass-pill">Sci-Fi</button>
+          <button data-pill="mylist" onclick="switchTab('mylist')" class="cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium shrink-0 text-zinc-400 hover:text-white glass-pill">Watchlist</button>
+        </div>
+
+        <button onclick="openCommandPalette()" class="hidden md:flex items-center justify-between gap-4 w-64 xl:w-80 glass-pill rounded-full px-4 py-2 text-xs sm:text-sm text-zinc-400">
+          <span class="flex items-center gap-2.5 truncate">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+            Search titles...
+          </span>
+          <kbd class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white/[0.08] text-zinc-300 shrink-0">⌘K</kbd>
+        </button>
+      </div>
+
+      <!-- Cinematic Full-Bleed Swipe Hero Showcase (No Arrow Buttons) -->
+      <section id="hero-section" class="hero-swipe-stage relative w-full h-[380px] sm:h-[440px] xl:h-[480px] rounded-[24px] overflow-hidden border border-white/[0.08] shadow-2xl" aria-label="Featured Showcase — Swipe to browse">
+        <div id="hero-bg" class="absolute inset-0 bg-cover bg-center skeleton"></div>
+        <div class="absolute inset-0 bg-gradient-to-r from-[#070709]/95 via-[#070709]/65 to-transparent"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/25 to-[#070709]/20"></div>
+        <div id="hero-content" class="relative z-10 h-full flex flex-col justify-between p-6 sm:p-9 lg:p-11">
+          <div class="h-6 w-28 rounded-full skeleton"></div>
+          <div class="space-y-4 max-w-xl">
+            <div class="h-12 w-3/4 rounded-xl skeleton"></div>
+            <div class="h-14 w-full rounded-xl skeleton"></div>
+          </div>
+        </div>
+        <div id="hero-dots" class="absolute bottom-6 right-6 sm:bottom-9 sm:right-9 z-20 flex items-center gap-1.5" aria-hidden="true"></div>
+      </section>
+
+      <!-- Dynamic Stage Rows -->
+      <div id="content-area" class="space-y-9">
+        <div class="space-y-3">
+          <div class="h-6 w-44 rounded-lg skeleton"></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="aspect-[2/3] rounded-2xl skeleton"></div>
+            <div class="aspect-[2/3] rounded-2xl skeleton"></div>
+            <div class="hidden sm:block aspect-[2/3] rounded-2xl skeleton"></div>
+            <div class="hidden sm:block aspect-[2/3] rounded-2xl skeleton"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Panel 3: Sleek Right Context Rail (Collapses gracefully below xl) -->
+    <aside class="hidden xl:flex flex-col gap-6 sticky top-5 w-[300px] shrink-0 glass-panel rounded-[28px] p-5 z-30">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-sm font-bold text-white tracking-tight">Continue Watching</h3>
+        <button onclick="switchTab('recent')" class="text-[11px] font-semibold accent-text hover:underline">View all</button>
+      </div>
+      <div id="right-continue-list" class="space-y-2.5"></div>
+
+      <div class="pt-4 border-t border-white/[0.08] space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-sm font-bold text-white tracking-tight">Spotlight Picks</h3>
+          <span class="text-[10px] uppercase tracking-wider text-zinc-500 font-semibold">Live</span>
+        </div>
+        <div id="right-spotlight-list" class="space-y-3">
+          <div class="h-24 rounded-2xl skeleton"></div>
+          <div class="h-24 rounded-2xl skeleton"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Persistent Mini Resume Bar -->
+  <div id="mini-resume-bar" class="hidden fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-1.5rem)] max-w-md glass-panel rounded-full p-2 pr-2.5 flex items-center gap-3 border border-white/15 shadow-2xl">
+    <img id="mini-resume-poster" src="" alt="" class="w-10 h-10 rounded-full object-cover shrink-0 border border-white/15" />
+    <div class="min-w-0 flex-1">
+      <p class="text-[10px] uppercase tracking-[0.12em] text-zinc-400 font-semibold">Resume</p>
+      <p id="mini-resume-title" class="text-xs font-semibold text-white truncate">Title</p>
+    </div>
+    <button id="mini-resume-play" class="px-4 py-1.5 rounded-full btn-accent text-xs font-semibold shrink-0">Play</button>
+    <button onclick="dismissMiniResume()" class="w-7 h-7 rounded-full glass-pill flex items-center justify-center text-zinc-300 hover:text-white shrink-0" aria-label="Dismiss">×</button>
+  </div>
+
+  <!-- Mobile Bottom Glass Navigation -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 px-3 safe-pb pt-2 pointer-events-none">
+    <div class="pointer-events-auto glass-panel rounded-2xl px-2 py-2 flex items-center justify-around shadow-2xl border border-white/10">
+      <button data-mob="home" onclick="switchTab('home')" class="mob-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl accent-text">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3"/></svg>
+        <span class="text-[10px] font-semibold">Home</span>
+      </button>
+      <button data-mob="movies" onclick="switchTab('movies')" class="mob-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-zinc-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18"/></svg>
+        <span class="text-[10px] font-medium">Movies</span>
+      </button>
+      <button data-mob="series" onclick="switchTab('series')" class="mob-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-zinc-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20h6l-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        <span class="text-[10px] font-medium">Series</span>
+      </button>
+      <button data-mob="mylist" onclick="switchTab('mylist')" class="mob-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-zinc-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+        <span class="text-[10px] font-medium">List</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Command Palette (Cmd/Ctrl+K or /) -->
+  <div id="cmd-palette" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-md flex items-start justify-center pt-[10vh] px-4">
+    <div class="w-full max-w-2xl glass-panel rounded-[26px] overflow-hidden shadow-2xl border border-white/15">
+      <div class="flex items-center gap-3 px-5 py-4 border-b border-white/[0.08]">
+        <svg class="w-5 h-5 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
+        <input id="cmd-input" type="text" placeholder="Search movies, series, or jump to a section..." autocomplete="off" class="w-full bg-transparent text-sm sm:text-base text-white placeholder-zinc-500 outline-none" />
+        <button onclick="closeCommandPalette()" class="text-[10px] font-semibold px-2 py-1 rounded-md glass-pill text-zinc-300">ESC</button>
+      </div>
+      <div id="cmd-results" class="max-h-[55vh] overflow-y-auto p-3 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-[110] bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md glass-panel rounded-[26px] p-6 space-y-5 border border-white/15">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-lg font-bold text-white">Settings</h3>
+          <p class="text-xs text-zinc-400">Appearance, routing &amp; local data</p>
+        </div>
+        <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full glass-pill text-zinc-300 hover:text-white flex items-center justify-center">×</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-zinc-400">Accent Theme</p>
+        <div class="grid grid-cols-5 gap-2">
+          <button onclick="setTheme('crimson')" class="h-10 rounded-xl bg-rose-600/80 border border-white/20 text-[10px] font-bold text-white hover:scale-105 transition-transform">Crimson</button>
+          <button onclick="setTheme('violet')" class="h-10 rounded-xl bg-violet-600/80 border border-white/20 text-[10px] font-bold text-white hover:scale-105 transition-transform">Violet</button>
+          <button onclick="setTheme('cyan')" class="h-10 rounded-xl bg-cyan-500/80 border border-white/20 text-[10px] font-bold text-zinc-950 hover:scale-105 transition-transform">Cyan</button>
+          <button onclick="setTheme('amber')" class="h-10 rounded-xl bg-amber-500/80 border border-white/20 text-[10px] font-bold text-zinc-950 hover:scale-105 transition-transform">Amber</button>
+          <button onclick="setTheme('emerald')" class="h-10 rounded-xl bg-emerald-500/80 border border-white/20 text-[10px] font-bold text-zinc-950 hover:scale-105 transition-transform">Emerald</button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 pt-4 border-t border-white/[0.08]">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-zinc-400">Stream Routing</p>
+        <input id="pref-resolver-endpoint" type="text" placeholder="/api/stream/resolve (optional)" class="w-full glass-pill rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/25" />
+        <input id="pref-player-prefix" type="text" placeholder="Custom player path prefix (optional)" class="w-full glass-pill rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 outline-none focus:border-white/25" />
+        <label class="flex items-center justify-between gap-3 pt-1 cursor-pointer">
+          <span class="text-xs text-zinc-300">Auto-fallback to local embed</span>
+          <input id="pref-autofallback" type="checkbox" checked class="w-4 h-4 accent-rose-600 rounded" />
+        </label>
+        <div class="flex justify-end pt-1">
+          <button onclick="saveStreamRoutePrefs()" class="px-4 py-1.5 rounded-full btn-accent text-xs font-semibold">Save Routing</button>
+        </div>
+      </div>
+
+      <div class="space-y-2 pt-4 border-t border-white/[0.08]">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-zinc-400">Local Data</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="clearAllRecent();showToast('Watch history cleared');" class="py-2 rounded-xl glass-pill text-xs font-medium text-zinc-200 hover:text-white">Clear History</button>
+          <button onclick="clearAllWatchlist();showToast('Watchlist cleared');" class="py-2 rounded-xl glass-pill text-xs font-medium text-rose-300 hover:text-rose-200">Clear Watchlist</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title Details / Distraction-Free Theater Modal -->
+  <div id="player-modal" class="hidden fixed inset-0 z-[100] bg-black/90 backdrop-blur-xl overflow-y-auto">
+    <div id="modal-shell" class="min-h-screen flex items-start justify-center p-0 sm:p-4 lg:p-8">
+      <div id="modal-card" class="relative w-full max-w-5xl glass-panel sm:rounded-[28px] overflow-hidden my-auto border border-white/10">
+        <!-- Modal Header -->
+        <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-white/[0.08]">
+          <div class="flex items-center gap-3 min-w-0">
+            <button onclick="closeModal()" class="w-9 h-9 rounded-full glass-pill text-zinc-200 hover:text-white shrink-0 flex items-center justify-center" aria-label="Back">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="min-w-0">
+              <h2 id="modal-top-title" class="font-display text-sm sm:text-base font-bold text-white truncate">Loading...</h2>
+              <span id="modal-now-playing" class="block text-[11px] text-zinc-400 truncate">Ready</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 relative">
+            <button onclick="toggleFullscreen()" class="px-3.5 py-1.5 rounded-full glass-pill text-xs font-semibold text-zinc-200 hover:text-white flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg>
+              <span id="header-fullscreen-label">Fullscreen</span>
+            </button>
+            <button onclick="togglePlayerOverflow(event)" aria-label="More options" class="w-9 h-9 rounded-full glass-pill text-zinc-200 hover:text-white flex items-center justify-center font-bold">⋯</button>
+            <button onclick="closeModal()" class="w-9 h-9 rounded-full glass-pill text-zinc-200 hover:text-white flex items-center justify-center" aria-label="Close">×</button>
+
+            <!-- Manual-only overflow menu -->
+            <div id="player-overflow-menu" class="hidden absolute right-0 top-full mt-2 w-56 glass-panel rounded-2xl p-2 z-40 space-y-1 border border-white/15 shadow-2xl">
+              <button onclick="reloadCurrentEmbed();closePlayerOverflow();" class="w-full px-3 py-2 rounded-xl text-left text-xs text-zinc-200 hover:bg-white/10">Reload Stream</button>
+              <button onclick="openEmbedInNewTab();closePlayerOverflow();" class="w-full px-3 py-2 rounded-xl text-left text-xs text-zinc-200 hover:bg-white/10">Open in New Tab</button>
+              <button onclick="copyShareLink();closePlayerOverflow();" class="w-full px-3 py-2 rounded-xl text-left text-xs text-zinc-200 hover:bg-white/10">Copy Share Link</button>
+              <div class="pt-1 mt-1 border-t border-white/10">
+                <p class="px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">Source Mirror</p>
+                <div class="grid grid-cols-3 gap-1 p-1">
+                  <button id="srv-1-btn" onclick="switchServer(1);closePlayerOverflow();" class="py-1.5 rounded-lg text-[11px] font-semibold bg-white/15 text-white">Default</button>
+                  <button id="srv-2-btn" onclick="switchServer(2);closePlayerOverflow();" class="py-1.5 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white">Mirror A</button>
+                  <button id="srv-3-btn" onclick="switchServer(3);closePlayerOverflow();" class="py-1.5 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white">Mirror B</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Embedded Player Stage (Target for Native + Pseudo Fullscreen) -->
+        <div id="player-shell-wrap" class="relative w-full aspect-video bg-black">
+          <iframe
+            id="vf-iframe"
+            class="w-full h-full border-0"
+            allowfullscreen
+            webkitallowfullscreen
+            mozallowfullscreen
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+          ></iframe>
+          <div id="player-loading-overlay" class="hidden absolute inset-0 bg-black/80 flex flex-col items-center justify-center gap-3 z-10">
+            <div class="w-8 h-8 rounded-full border-2 border-white/20 border-t-white animate-spin"></div>
+            <p class="text-xs text-zinc-300">Connecting stream...</p>
+          </div>
+          <!-- Floating Exit Fullscreen Pill for Pseudo-Fullscreen -->
+          <button id="pseudo-fs-exit-btn" onclick="exitPseudoFullscreen()" class="hidden fixed top-4 right-4 z-[100000] px-4 py-2 rounded-full glass-panel text-xs font-bold text-white border border-white/25 shadow-2xl">
+            Exit Fullscreen
+          </button>
+        </div>
+
+        <!-- Details Body -->
+        <div class="p-5 sm:p-7 space-y-7">
+          <div id="modal-meta-body" class="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-6"></div>
+
+          <!-- Strictly Scoped to Series Only (Hidden for Movies) -->
+          <div id="episodes-section" class="hidden space-y-4 pt-5 border-t border-white/[0.08]">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2.5">
+                  <h3 class="font-display text-base font-bold text-white">Episodes</h3>
+                  <span id="season-progress-text" class="text-[11px] font-semibold text-zinc-300 glass-pill px-2.5 py-0.5 rounded-full">0/0 Watched</span>
+                </div>
+                <div class="h-1 w-40 bg-white/10 rounded-full overflow-hidden">
+                  <div id="season-progress-bar" class="h-full accent-bar rounded-full transition-all duration-300" style="width:0%"></div>
+                </div>
+              </div>
+              <div id="season-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full"></div>
+            </div>
+            <div id="episodes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[380px] overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- More Like This Swipe Row -->
+          <div id="recommendations-section" class="hidden space-y-3.5 pt-5 border-t border-white/[0.08]">
+            <h3 class="font-display text-base font-bold text-white">More Like This</h3>
+            <div id="recommendations-grid" class="swipe-rail no-scrollbar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-24 lg:bottom-6 right-5 z-[130] pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="glass-panel rounded-full px-4 py-2 text-xs font-medium text-white flex items-center gap-2 border border-white/15 shadow-xl">
+      <span class="w-2 h-2 rounded-full accent-bar"></span>
+      <span id="toast-text">Updated</span>
+    </div>
+  </div>
+
+  <script>
+    const CINEMETA = "https://v3-cinemeta.strem.io";
+    const DEFAULT_EMBED_BASE = "https://bingeapi.st/embed";
+    const FALLBACK_POSTER = "https://placehold.co/300x450/121218/71717a?text=Voidforge";
+    const FALLBACK_BACKDROP = "https://placehold.co/1280x720/0a0a0f/3f3f46?text=Voidforge";
+
+    // Single default localStorage bucket (No Profiles)
+    const KEYS = {
+      mylist: "vf4_default_mylist",
+      recent: "vf4_default_recent",
+      watched: "vf4_default_watched_eps",
+      settings: "vf4_default_settings"
+    };
+
+    const FALLBACK_CATALOG = {
+      movies: [
+        { id: "tt1375666", type: "movie", name: "Inception", releaseInfo: "2010", imdbRating: "8.8", genres: ["Sci-Fi", "Action"], description: "A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea into the mind of a CEO.", poster: FALLBACK_POSTER, background: FALLBACK_BACKDROP },
+        { id: "tt0816692", type: "movie", name: "Interstellar", releaseInfo: "2014", imdbRating: "8.7", genres: ["Sci-Fi", "Adventure"], description: "A team of explorers travel through a wormhole in space in an attempt to ensure humanity's survival.", poster: FALLBACK_POSTER, background: FALLBACK_BACKDROP },
+        { id: "tt0468569", type: "movie", name: "The Dark Knight", releaseInfo: "2008", imdbRating: "9.0", genres: ["Action", "Crime"], description: "When the menace known as the Joker wreaks havoc on Gotham, Batman must accept one of the greatest psychological tests of his ability to fight injustice.", poster: FALLBACK_POSTER, background: FALLBACK_BACKDROP },
+        { id: "tt4633694", type: "movie", name: "Spider-Man: Into the Spider-Verse", releaseInfo: "2018", imdbRating: "8.4", genres: ["Animation", "Action"], description: "Teen Miles Morales becomes the Spider-Man of his universe and must join with five spider-powered individuals from other dimensions.", poster: FALLBACK_POSTER, background: FALLBACK_BACKDROP },
+        { id: "tt1160419", type: "movie", name: "Dune", releaseInfo: "2021", imdbRating: "8.0", genres: ["Sci-Fi", "Drama"], description: "Paul Atreides, a brilliant and gifted young man born into a great destiny beyond his understanding, must travel to the most dangerous planet in the universe.", poster: FALLBACK_POSTER, background: FALLBACK_BACKDROP }
+      ],
+      series: [
+        { id: "tt0944947", type: "series", name: "Game of Thrones", releaseInfo: "2011–2019", imdbRating: "9.2", genres: ["Action", "Drama"], description: "Nine noble families fight for control over the lands of Westeros, while an ancient enemy returns after being dormant for millennia.", poster: FALLBACK_POSTER, background: FALLBACK_BACKDROP },
+        { id: "tt0903747", type: "series", name: "Breaking Bad", releaseInfo: "2008–2013", imdbRating: "9.5", genres: ["Crime", "Drama"], description: "A chemistry teacher diagnosed with inoperable lung cancer turns to manufacturing and selling methamphetamine with a former student.", poster: FALLBACK_POSTER, background: FALLBACK_BACKDROP },
+        { id: "tt4574334", type: "series", name: "Stranger Things", releaseInfo: "2016–", imdbRating: "8.7", genres: ["Sci-Fi", "Mystery"], description: "When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces and one strange little girl.", poster: FALLBACK_POSTER, background: FALLBACK_BACKDROP }
+      ]
+    };
+
+    const state = {
+      activeTab: "home",
+      activeGenre: null,
+      catalogs: { movies: [], series: [], action: [], scifi: [] },
+      heroPool: [],
+      heroIndex: 0,
+      currentMeta: null,
+      currentSeason: 1,
+      currentEpisode: 1,
+      currentEmbedUrl: "",
+      server: 1,
+      pseudoFullscreen: false,
+      cmdTimer: null,
+      cmdActiveIndex: -1,
+      lastWatched: null,
+      streamSeq: 0
+    };
+
+    // Storage helpers
+    function readStore(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function writeStore(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      updateListBadge();
+    }
+    function getSettings() {
+      return {
+        theme: "crimson",
+        resolverEndpoint: "/api/stream/resolve",
+        playerPrefix: "",
+        autoFallback: true,
+        ...readStore(KEYS.settings, {})
+      };
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toast-text").textContent = msg;
+      el.classList.remove("opacity-0", "translate-y-3");
+      clearTimeout(window.__vfToast);
+      window.__vfToast = setTimeout(() => el.classList.add("opacity-0", "translate-y-3"), 2400);
+    }
+
+    async function fetchJSON(url, timeoutMs = 8000) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return await res.json();
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    function registerManifest() {
+      try {
+        const manifest = {
+          name: "Voidforge",
+          short_name: "Voidforge",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#070709",
+          theme_color: "#070709",
+          icons: [{ src: FALLBACK_POSTER, sizes: "300x450", type: "image/png" }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        const link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch {}
+    }
+
+    function updateListBadge() {
+      const count = readStore(KEYS.mylist, []).length;
+      const badge = document.getElementById("rail-list-badge");
+      if (!badge) return;
+      badge.textContent = count;
+      badge.classList.toggle("hidden", count === 0);
+    }
+
+    function toggleLeftRail() {
+      const rail = document.getElementById("left-rail");
+      const icon = document.getElementById("rail-collapse-icon");
+      const expanded = rail.classList.toggle("is-expanded");
+      if (icon) icon.style.transform = expanded ? "rotate(180deg)" : "";
+    }
+
+    // Theme & Settings
+    function applyTheme() {
+      const { theme } = getSettings();
+      document.body.setAttribute("data-theme", theme || "crimson");
+    }
+    function setTheme(theme) {
+      writeStore(KEYS.settings, { ...getSettings(), theme });
+      applyTheme();
+      showToast(`Theme: ${theme}`);
+    }
+    function openSettingsModal() {
+      const s = getSettings();
+      document.getElementById("pref-resolver-endpoint").value = s.resolverEndpoint || "";
+      document.getElementById("pref-player-prefix").value = s.playerPrefix || "";
+      document.getElementById("pref-autofallback").checked = s.autoFallback !== false;
+      document.getElementById("settings-modal").classList.remove("hidden");
+    }
+    function closeSettingsModal() {
+      document.getElementById("settings-modal").classList.add("hidden");
+    }
+    function saveStreamRoutePrefs() {
+      const resolverEndpoint = document.getElementById("pref-resolver-endpoint").value.trim();
+      const playerPrefix = document.getElementById("pref-player-prefix").value.trim().replace(/\/+$/, "");
+      const autoFallback = document.getElementById("pref-autofallback").checked;
+      writeStore(KEYS.settings, { ...getSettings(), resolverEndpoint, playerPrefix, autoFallback });
+      showToast("Routing preferences saved");
+    }
+
+    function getThemeHex() {
+      const map = { crimson: "e11d48", violet: "8b5cf6", cyan: "06b6d4", amber: "f59e0b", emerald: "10b981" };
+      return map[getSettings().theme] || "e11d48";
+    }
+
+    // Init
+    async function initApp() {
+      registerManifest();
+      applyTheme();
+      updateListBadge();
+      bindEvents();
+      await loadCatalogs();
+      const recent = readStore(KEYS.recent, []);
+      if (recent.length) {
+        state.lastWatched = recent[0];
+        showMiniResume();
+      }
+      renderRightRail();
+      const params = new URLSearchParams(window.location.search);
+      const w = params.get("watch");
+      if (w) openModal(params.get("type") === "series" ? "series" : "movie", w, 1, 1);
+    }
+
+    async function loadCatalogs() {
+      const safe = (url, fb) => fetchJSON(url).then(d => Array.isArray(d?.metas) && d.metas.length ? d.metas : fb).catch(() => fb);
+      const [movies, series, action, scifi] = await Promise.all([
+        safe(`${CINEMETA}/catalog/movie/top.json`, FALLBACK_CATALOG.movies),
+        safe(`${CINEMETA}/catalog/series/top.json`, FALLBACK_CATALOG.series),
+        safe(`${CINEMETA}/catalog/movie/top/genre=Action.json`, FALLBACK_CATALOG.movies),
+        safe(`${CINEMETA}/catalog/movie/top/genre=Sci-Fi.json`, FALLBACK_CATALOG.movies)
+      ]);
+      state.catalogs = { movies, series, action, scifi };
+      state.heroPool = [...movies.slice(0, 5), ...series.slice(0, 2)].filter(Boolean);
+      if (state.heroPool.length) renderHero(state.heroPool[0]);
+      renderRightRail();
+      renderActiveTab();
+    }
+
+    // Hero Showcase (Pure Swipe, No Arrow Buttons)
+    function renderHero(item) {
+      if (!item) return;
+      const bg = item.background || item.poster || FALLBACK_BACKDROP;
+      const bgEl = document.getElementById("hero-bg");
+      bgEl.className = "absolute inset-0 bg-cover bg-center hero-bg-animate transition-opacity duration-500";
+      bgEl.style.backgroundImage = `url('${bg}')`;
+
+      const inList = readStore(KEYS.mylist, []).some(x => x.id === item.id);
+      const genres = (Array.isArray(item.genres) ? item.genres : ["Featured"]).slice(0, 2);
+      const safeItem = escapeHtml(JSON.stringify({ id: item.id, type: item.type || "movie", name: item.name, poster: item.poster || "", releaseInfo: item.releaseInfo || "", imdbRating: item.imdbRating || "" }));
+
+      document.getElementById("hero-content").innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-3 py-1 rounded-full btn-accent text-[11px] font-bold uppercase tracking-wider">Trending</span>
+          ${item.releaseInfo ? `<span class="px-3 py-1 rounded-full glass-pill text-xs text-zinc-200">${escapeHtml(item.releaseInfo)}</span>` : ""}
+          ${item.imdbRating ? `<span class="px-3 py-1 rounded-full glass-pill text-xs font-semibold text-amber-300">★ ${escapeHtml(item.imdbRating)}</span>` : ""}
+          ${genres.map(g => `<span class="px-3 py-1 rounded-full glass-pill text-xs text-zinc-300 hidden sm:inline-flex">${escapeHtml(g)}</span>`).join("")}
+        </div>
+        <div class="space-y-4 max-w-2xl">
+          <h1 class="font-display text-3xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight text-white leading-[1.05] drop-shadow-2xl">${escapeHtml(item.name)}</h1>
+          <p class="text-xs sm:text-sm text-zinc-300/95 line-clamp-2 max-w-xl leading-relaxed">${escapeHtml(item.description || "Stream in crisp dark glassmorphism on Voidforge.")}</p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button onclick="openModal('${item.type || "movie"}', '${item.id}', 1, 1)" class="px-6 py-3 rounded-full btn-accent text-xs sm:text-sm font-bold flex items-center gap-2">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              Watch Now
+            </button>
+            <button onclick="toggleMyList(JSON.parse(this.dataset.item))" data-item="${safeItem}" class="px-5 py-3 rounded-full glass-pill text-xs sm:text-sm font-semibold text-white flex items-center gap-2">
+              <span>${inList ? "✓ In Watchlist" : "+ Watchlist"}</span>
+            </button>
+          </div>
+        </div>
+      `;
+      renderHeroDots();
+    }
+
+    function renderHeroDots() {
+      const dots = document.getElementById("hero-dots");
+      if (!dots) return;
+      dots.innerHTML = state.heroPool.map((_, i) => `
+        <span class="h-1.5 rounded-full transition-all duration-300 ${i === state.heroIndex ? "w-6 bg-white" : "w-1.5 bg-white/30"}"></span>
+      `).join("");
+    }
+
+    function cycleHero(dir) {
+      if (!state.heroPool.length) return;
+      state.heroIndex = (state.heroIndex + dir + state.heroPool.length) % state.heroPool.length;
+      renderHero(state.heroPool[state.heroIndex]);
+    }
+
+    function enableHeroSwipe(el) {
+      if (!el || el.dataset.swipeBound) return;
+      el.dataset.swipeBound = "1";
+      let startX = 0, startY = 0, tracking = false;
+      const start = (x, y) => { startX = x; startY = y; tracking = true; };
+      const end = (x, y) => {
+        if (!tracking) return;
+        tracking = false;
+        const dx = x - startX, dy = y - startY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+          cycleHero(dx < 0 ? 1 : -1);
+          const block = ev => { ev.preventDefault(); ev.stopPropagation(); };
+          el.addEventListener("click", block, { capture: true, once: true });
+          setTimeout(() => el.removeEventListener("click", block, { capture: true }), 120);
+        }
+      };
+      el.addEventListener("pointerdown", e => { if (!e.target.closest("button") && (e.pointerType !== "mouse" || e.button === 0)) start(e.clientX, e.clientY); });
+      el.addEventListener("pointerup", e => { if (tracking) end(e.clientX, e.clientY); });
+      el.addEventListener("pointercancel", () => { tracking = false; });
+      el.addEventListener("touchstart", e => { if (!e.target.closest("button") && e.touches[0]) start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      el.addEventListener("touchend", e => { if (tracking && e.changedTouches[0]) end(e.changedTouches[0].clientX, e.changedTouches[0].clientY); }, { passive: true });
+    }
+
+    // Pure drag/touch scroll for horizontal carousels
+    function enableDragScroll(el) {
+      if (!el || el.dataset.dragBound) return;
+      el.dataset.dragBound = "1";
+      let isDown = false, startX = 0, scrollLeft = 0, moved = false;
+      el.addEventListener("pointerdown", e => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        isDown = true; moved = false; startX = e.clientX; scrollLeft = el.scrollLeft;
+      });
+      window.addEventListener("pointermove", e => {
+        if (!isDown) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 5) moved = true;
+        el.scrollLeft = scrollLeft - dx;
+      });
+      window.addEventListener("pointerup", () => {
+        if (!isDown) return;
+        isDown = false;
+        if (moved) {
+          const prevent = ev => { ev.preventDefault(); ev.stopPropagation(); };
+          el.addEventListener("click", prevent, { capture: true, once: true });
+          setTimeout(() => el.removeEventListener("click", prevent, { capture: true }), 80);
+        }
+      });
+    }
+
+    // Right Context Rail
+    function renderRightRail() {
+      const recent = readStore(KEYS.recent, []).slice(0, 4);
+      const cw = document.getElementById("right-continue-list");
+      cw.innerHTML = recent.length ? recent.map(item => `
+        <button onclick="openModal('${item.type}', '${item.id}', ${item.season || 1}, ${item.episode || 1})" class="w-full flex items-center gap-3 p-2 rounded-2xl glass-pill text-left">
+          <img src="${item.poster || FALLBACK_POSTER}" class="w-10 h-14 rounded-xl object-cover shrink-0" onerror="this.src='${FALLBACK_POSTER}'" />
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-semibold text-white truncate">${escapeHtml(item.name)}</p>
+            <p class="text-[10px] text-zinc-400 mt-0.5">${item.type === "series" ? `S${item.season || 1} E${item.episode || 1}` : escapeHtml(item.releaseInfo || "Movie")}</p>
+            <div class="h-1 w-full bg-white/10 rounded-full overflow-hidden mt-2">
+              <div class="h-full accent-bar" style="width:${item.progress || 25}%"></div>
+            </div>
+          </div>
+        </button>`).join("") : `<p class="text-xs text-zinc-500 py-2">Start watching to track progress.</p>`;
+
+      const spot = document.getElementById("right-spotlight-list");
+      const picks = state.catalogs.movies.slice(0, 2);
+      if (picks.length) {
+        spot.innerHTML = picks.map(item => `
+          <button onclick="openModal('${item.type || "movie"}', '${item.id}', 1, 1)" class="group relative w-full h-24 rounded-2xl overflow-hidden border border-white/[0.08] text-left block">
+            <img src="${item.background || item.poster || FALLBACK_BACKDROP}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='${FALLBACK_BACKDROP}'" />
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
+            <div class="absolute bottom-2.5 left-3 right-3">
+              <p class="text-xs font-bold text-white truncate">${escapeHtml(item.name)}</p>
+              <p class="text-[10px] text-zinc-300">${escapeHtml(item.releaseInfo || "")}${item.imdbRating ? ` • ★ ${escapeHtml(item.imdbRating)}` : ""}</p>
+            </div>
+          </button>`).join("");
+      }
+    }
+
+    // Cards & Swipe Rows
+    function createPosterCard(item, showProgress = false) {
+      const type = item.type || "movie";
+      const safe = escapeHtml(JSON.stringify({ id: item.id, type, name: item.name, poster: item.poster || "", releaseInfo: item.releaseInfo || "", imdbRating: item.imdbRating || "" }));
+      return `
+        <div class="glass-card rounded-[20px] overflow-hidden flex flex-col group">
+          <button onclick="openModal('${type}', '${item.id}', ${item.season || 1}, ${item.episode || 1})" class="relative aspect-[2/3] w-full bg-zinc-900 overflow-hidden text-left">
+            <img src="${item.poster || FALLBACK_POSTER}" alt="${escapeHtml(item.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='${FALLBACK_POSTER}'" />
+            ${item.imdbRating ? `<span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-bold text-amber-300">★ ${escapeHtml(item.imdbRating)}</span>` : ""}
+            ${showProgress ? `<div class="absolute bottom-0 inset-x-0 h-1 bg-black/70"><div class="h-full accent-bar" style="width:${item.progress || 25}%"></div></div>` : ""}
+          </button>
+          <div class="p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-white truncate">${escapeHtml(item.name)}</p>
+              <p class="text-[10px] text-zinc-400 mt-0.5">${escapeHtml(item.releaseInfo || type)}</p>
+            </div>
+            <button onclick="toggleMyList(JSON.parse(this.dataset.item))" data-item="${safe}" class="w-7 h-7 rounded-full glass-pill text-xs text-zinc-200 hover:text-white shrink-0 flex items-center justify-center" title="Toggle Watchlist">+</button>
+          </div>
+        </div>`;
+    }
+
+    function renderSwipeRow(title, items, showProgress = false) {
+      if (!items.length) return "";
+      return `
+        <section class="space-y-3.5">
+          <h2 class="font-display text-lg sm:text-xl font-bold text-white tracking-tight">${escapeHtml(title)}</h2>
+          <div class="swipe-rail no-scrollbar">
+            ${items.slice(0, 14).map(i => `<div class="w-36 sm:w-44 shrink-0">${createPosterCard(i, showProgress)}</div>`).join("")}
+          </div>
+        </section>`;
+    }
+
+    function renderActiveTab() {
+      const area = document.getElementById("content-area");
+      const tab = state.activeTab;
+
+      if (tab === "movies") {
+        area.innerHTML = `<section class="space-y-4"><h2 class="font-display text-xl font-bold text-white">Popular Movies</h2><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">${state.catalogs.movies.map(i => createPosterCard(i)).join("")}</div></section>`;
+        return;
+      }
+      if (tab === "series") {
+        area.innerHTML = `<section class="space-y-4"><h2 class="font-display text-xl font-bold text-white">Binge-Worthy Series</h2><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">${state.catalogs.series.map(i => createPosterCard(i)).join("")}</div></section>`;
+        return;
+      }
+      if (tab === "recent") {
+        const recent = readStore(KEYS.recent, []);
+        area.innerHTML = `<section class="space-y-4"><div class="flex items-center justify-between"><h2 class="font-display text-xl font-bold text-white">Recently Watched</h2>${recent.length ? `<button onclick="clearAllRecent()" class="text-xs text-rose-400 hover:underline">Clear all</button>` : ""}</div>${recent.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">${recent.map(i => createPosterCard(i, true)).join("")}</div>` : `<p class="text-sm text-zinc-500 py-12 text-center">No watch history yet.</p>`}</section>`;
+        return;
+      }
+      if (tab === "mylist") {
+        const saved = readStore(KEYS.mylist, []);
+        area.innerHTML = `<section class="space-y-4"><h2 class="font-display text-xl font-bold text-white">Watchlist</h2>${saved.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">${saved.map(i => createPosterCard(i)).join("")}</div>` : `<p class="text-sm text-zinc-500 py-12 text-center">Your watchlist is empty. Tap + on any title to save it.</p>`}</section>`;
+        return;
+      }
+      if (tab === "genre" && state.activeGenre) {
+        const pool = [...state.catalogs.action, ...state.catalogs.scifi, ...state.catalogs.movies];
+        const items = pool.filter(m => Array.isArray(m.genres) && m.genres.some(g => g.toLowerCase().includes(state.activeGenre.toLowerCase())));
+        area.innerHTML = `<section class="space-y-4"><h2 class="font-display text-xl font-bold text-white">${escapeHtml(state.activeGenre)}</h2><div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">${(items.length ? items : state.catalogs.movies).map(i => createPosterCard(i)).join("")}</div></section>`;
+        return;
+      }
+
+      const recent = readStore(KEYS.recent, []);
+      const top10 = state.catalogs.movies.slice(0, 10);
+      area.innerHTML = `
+        ${recent.length ? renderSwipeRow("Continue Watching", recent, true) : ""}
+        <section class="space-y-3.5">
+          <h2 class="font-display text-lg sm:text-xl font-bold text-white tracking-tight">Top 10 Today</h2>
+          <div class="swipe-rail gap-6 no-scrollbar">
+            ${top10.map((item, idx) => `
+              <button onclick="openModal('${item.type || "movie"}', '${item.id}', 1, 1)" class="top10-card relative flex items-end shrink-0 pl-11 group">
+                <span class="top10-numeral absolute left-0 bottom-0">${idx + 1}</span>
+                <div class="w-32 sm:w-36 aspect-[2/3] rounded-[18px] overflow-hidden border border-white/10 shadow-xl">
+                  <img src="${item.poster || FALLBACK_POSTER}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.src='${FALLBACK_POSTER}'" />
+                </div>
+              </button>`).join("")}
+          </div>
+        </section>
+        ${renderSwipeRow("Recommended For You", state.catalogs.movies.slice(2))}
+        ${renderSwipeRow("Popular Movies", state.catalogs.action)}
+        ${renderSwipeRow("Binge-Worthy Series", state.catalogs.series)}
+      `;
+      area.querySelectorAll(".swipe-rail").forEach(enableDragScroll);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      state.activeGenre = null;
+      document.querySelectorAll(".rail-btn").forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.className = `rail-btn ${b.dataset.tab === "mylist" ? "relative " : ""}w-full h-11 px-3 rounded-2xl flex items-center gap-3 transition-all ${active ? "btn-accent font-semibold" : "text-zinc-400 hover:text-white hover:bg-white/[0.06]"}`;
+      });
+      document.querySelectorAll(".cat-pill").forEach(b => {
+        const active = b.dataset.pill === tab;
+        b.className = `cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm shrink-0 transition-all ${active ? "btn-accent font-semibold" : "text-zinc-400 hover:text-white glass-pill font-medium"}`;
+      });
+      document.querySelectorAll(".mob-nav-btn").forEach(b => {
+        b.className = `mob-nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-xl ${b.dataset.mob === tab ? "accent-text" : "text-zinc-400"}`;
+      });
+      renderActiveTab();
+    }
+
+    function filterByGenreTab(genre) {
+      state.activeTab = "genre";
+      state.activeGenre = genre;
+      document.querySelectorAll(".cat-pill").forEach(b => {
+        const active = b.dataset.pill === genre;
+        b.className = `cat-pill px-4 py-1.5 rounded-full text-xs sm:text-sm shrink-0 transition-all ${active ? "btn-accent font-semibold" : "text-zinc-400 hover:text-white glass-pill font-medium"}`;
+      });
+      renderActiveTab();
+    }
+
+    // Stream Routing & Player
+    function buildLocalEmbedUrl(type, id, s, e) {
+      const { playerPrefix } = getSettings();
+      const root = playerPrefix || DEFAULT_EMBED_BASE;
+      const path = type === "series" ? `${root}/tv/${id}/${s}/${e}` : `${root}/movie/${id}`;
+      const params = new URLSearchParams({ theme: "dark", color: getThemeHex(), autoplay: "1" });
+      if (state.server === 2) params.set("servers", "80,85,87");
+      if (state.server === 3) params.set("servers", "88,89,90");
+      return `${path}?${params.toString()}`;
+    }
+
+    async function resolveStreamUrl(type, id, s, e) {
+      const fallback = buildLocalEmbedUrl(type, id, s, e);
+      const { resolverEndpoint, autoFallback } = getSettings();
+      if (!resolverEndpoint) return fallback;
+      try {
+        const q = new URLSearchParams({ id, type, s: String(s), e: String(e), color: getThemeHex(), server: String(state.server) });
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 3200);
+        const res = await fetch(`${resolverEndpoint}?${q.toString()}`, { credentials: "same-origin", signal: ctrl.signal });
+        clearTimeout(t);
+        if (res.ok) {
+          const data = await res.json().catch(() => null);
+          if (data?.url) return data.url;
+        }
+      } catch {}
+      return autoFallback ? fallback : "";
+    }
+
+    async function loadStream(type, id, s, e) {
+      const seq = ++state.streamSeq;
+      const ov = document.getElementById("player-loading-overlay");
+      ov.classList.remove("hidden");
+      const url = await resolveStreamUrl(type, id, s, e);
+      if (seq !== state.streamSeq) return;
+      state.currentEmbedUrl = url;
+      const iframe = document.getElementById("vf-iframe");
+      if (!url) {
+        ov.classList.add("hidden");
+        showToast("Stream resolver unavailable");
+        return;
+      }
+      iframe.src = url;
+      iframe.onload = () => ov.classList.add("hidden");
+      setTimeout(() => ov.classList.add("hidden"), 2500);
+    }
+
+    function reloadCurrentEmbed() {
+      if (state.currentMeta) loadStream(state.currentMeta.type || "movie", state.currentMeta.id, state.currentSeason, state.currentEpisode);
+      showToast("Stream reloaded");
+    }
+    function openEmbedInNewTab() {
+      if (state.currentEmbedUrl) window.open(state.currentEmbedUrl, "_blank", "noopener,noreferrer");
+    }
+    function switchServer(num) {
+      state.server = num;
+      [1, 2, 3].forEach(n => {
+        const b = document.getElementById(`srv-${n}-btn`);
+        b.className = n === num ? "py-1.5 rounded-lg text-[11px] font-semibold bg-white/15 text-white" : "py-1.5 rounded-lg text-[11px] font-semibold text-zinc-400 hover:text-white";
+      });
+      if (state.currentMeta) loadStream(state.currentMeta.type || "movie", state.currentMeta.id, state.currentSeason, state.currentEpisode);
+    }
+
+    function togglePlayerOverflow(e) {
+      e?.stopPropagation();
+      document.getElementById("player-overflow-menu").classList.toggle("hidden");
+    }
+    function closePlayerOverflow() {
+      document.getElementById("player-overflow-menu")?.classList.add("hidden");
+    }
+
+    async function openModal(type, rawId, season = 1, episode = 1) {
+      dismissMiniResume();
+      closePlayerOverflow();
+      const imdbId = String(rawId || "").split(":")[0];
+      state.currentSeason = Number(season) || 1;
+      state.currentEpisode = Number(episode) || 1;
+      state.currentMeta = { id: imdbId, type, name: "Loading..." };
+
+      document.getElementById("player-modal").classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+      document.getElementById("episodes-section").classList.add("hidden");
+      document.getElementById("recommendations-section").classList.add("hidden");
+      document.getElementById("modal-top-title").textContent = "Loading...";
+      document.getElementById("modal-now-playing").textContent = type === "series" ? `Season ${state.currentSeason} • Episode ${state.currentEpisode}` : "Feature Film";
+
+      loadStream(type, imdbId, state.currentSeason, state.currentEpisode);
+
+      try {
+        const data = await fetchJSON(`${CINEMETA}/meta/${type}/${imdbId}.json`);
+        const meta = data?.meta || { id: imdbId, type, name: imdbId };
+        state.currentMeta = meta;
+        const isSeries = (meta.type || type) === "series";
+        document.getElementById("modal-top-title").textContent = meta.name || imdbId;
+        const genres = Array.isArray(meta.genres) ? meta.genres.slice(0, 4) : [];
+        const cast = Array.isArray(meta.cast) ? meta.cast.slice(0, 5) : [];
+        document.getElementById("modal-meta-body").innerHTML = `
+          <img src="${meta.poster || FALLBACK_POSTER}" class="w-36 md:w-full rounded-2xl object-cover border border-white/10 shadow-xl" onerror="this.src='${FALLBACK_POSTER}'" />
+          <div class="space-y-3.5">
+            <div>
+              <h3 class="font-display text-2xl font-extrabold text-white tracking-tight">${escapeHtml(meta.name || imdbId)}</h3>
+              <p class="text-xs text-zinc-400 mt-1">${escapeHtml(meta.releaseInfo || "")}${meta.runtime ? ` • ${escapeHtml(meta.runtime)}` : ""}${meta.imdbRating ? ` • ★ ${escapeHtml(meta.imdbRating)}` : ""}</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${genres.map(g => `<span class="px-2.5 py-1 rounded-full glass-pill text-[11px] text-zinc-200">${escapeHtml(g)}</span>`).join("")}</div>
+            <p class="text-sm text-zinc-300 leading-relaxed">${escapeHtml(meta.description || "No synopsis available.")}</p>
+            ${cast.length ? `<p class="text-xs text-zinc-400"><span class="text-zinc-200 font-semibold">Cast:</span> ${escapeHtml(cast.join(", "))}</p>` : ""}
+          </div>
+        `;
+        saveRecent(meta, state.currentSeason, state.currentEpisode);
+        if (isSeries && Array.isArray(meta.videos) && meta.videos.length) setupEpisodes(meta.videos, state.currentSeason);
+        if (genres[0]) loadRecommendations(meta.type || type, genres[0], imdbId);
+      } catch {
+        document.getElementById("modal-top-title").textContent = imdbId;
+      }
+    }
+
+    // Series Episodes (Strictly scoped to series only)
+    function epKey(id, s, e) { return `${id}:${s}:${e}`; }
+    function toggleEpWatched(id, s, e) {
+      const map = readStore(KEYS.watched, {});
+      const k = epKey(id, s, e);
+      map[k] = !map[k];
+      writeStore(KEYS.watched, map);
+      renderEpisodes(s);
+    }
+    function setupEpisodes(videos, activeSeason) {
+      const seasons = [...new Set(videos.map(v => Number(v.season)).filter(s => s > 0))].sort((a, b) => a - b);
+      if (!seasons.length) return;
+      document.getElementById("season-pills").innerHTML = seasons.map(s => `
+        <button onclick="selectSeason(${s})" data-season="${s}" class="season-pill px-3.5 py-1 rounded-full text-xs font-semibold shrink-0 ${s === activeSeason ? "btn-accent" : "glass-pill text-zinc-300"}">S${s}</button>`).join("");
+      document.getElementById("episodes-section").classList.remove("hidden");
+      renderEpisodes(activeSeason);
+    }
+    function selectSeason(s) {
+      document.querySelectorAll(".season-pill").forEach(b => {
+        b.className = `season-pill px-3.5 py-1 rounded-full text-xs font-semibold shrink-0 ${Number(b.dataset.season) === s ? "btn-accent" : "glass-pill text-zinc-300"}`;
+      });
+      renderEpisodes(s);
+    }
+    function renderEpisodes(season) {
+      const id = state.currentMeta?.id;
+      const eps = (state.currentMeta?.videos || []).filter(v => Number(v.season) === season).sort((a, b) => Number(a.episode) - Number(b.episode));
+      const map = readStore(KEYS.watched, {});
+      const done = eps.filter(ep => map[epKey(id, ep.season, ep.episode)]).length;
+      const pct = eps.length ? Math.round((done / eps.length) * 100) : 0;
+      document.getElementById("season-progress-text").textContent = `${done}/${eps.length} Watched`;
+      document.getElementById("season-progress-bar").style.width = `${pct}%`;
+      document.getElementById("episodes-grid").innerHTML = eps.map(ep => {
+        const watched = !!map[epKey(id, ep.season, ep.episode)];
+        return `
+          <div class="p-3 rounded-2xl glass-card flex items-center gap-2.5">
+            <button onclick="playEpisode(${ep.season}, ${ep.episode})" class="flex items-center gap-3 min-w-0 flex-1 text-left">
+              <span class="w-8 h-8 rounded-xl glass-pill flex items-center justify-center text-[11px] font-bold text-white shrink-0">E${ep.episode}</span>
+              <span class="text-xs font-semibold text-white truncate">${escapeHtml(ep.name || ep.title || `Episode ${ep.episode}`)}</span>
+            </button>
+            <button onclick="toggleEpWatched('${id}', ${ep.season}, ${ep.episode})" class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${watched ? "btn-accent" : "glass-pill text-zinc-400"}" title="Mark watched">✓</button>
+          </div>`;
+      }).join("");
+    }
+    function playEpisode(s, e) {
+      state.currentSeason = Number(s);
+      state.currentEpisode = Number(e);
+      document.getElementById("modal-now-playing").textContent = `Season ${s} • Episode ${e}`;
+      loadStream("series", state.currentMeta.id, s, e);
+      saveRecent(state.currentMeta, s, e);
+      renderEpisodes(s);
+    }
+
+    async function loadRecommendations(type, genre, currentId) {
+      const section = document.getElementById("recommendations-section");
+      const grid = document.getElementById("recommendations-grid");
+      try {
+        const res = await fetchJSON(`${CINEMETA}/catalog/${type}/top/genre=${encodeURIComponent(genre)}.json`);
+        const items = (res.metas || []).filter(i => i.id !== currentId).slice(0, 10);
+        if (!items.length) return;
+        section.classList.remove("hidden");
+        grid.innerHTML = items.map(i => `<div class="w-36 sm:w-44 shrink-0">${createPosterCard(i)}</div>`).join("");
+        enableDragScroll(grid);
+      } catch {}
+    }
+
+    // Rock-Solid Native + CSS Pseudo-Fullscreen
+    function getFsEl() {
+      return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+    }
+    function syncFsUI() {
+      const active = Boolean(getFsEl()) || state.pseudoFullscreen;
+      const lbl = document.getElementById("header-fullscreen-label");
+      const exitBtn = document.getElementById("pseudo-fs-exit-btn");
+      if (lbl) lbl.textContent = active ? "Exit Full" : "Fullscreen";
+      if (exitBtn) exitBtn.classList.toggle("hidden", !state.pseudoFullscreen);
+    }
+    function enterPseudoFullscreen() {
+      const wrap = document.getElementById("player-shell-wrap");
+      state.pseudoFullscreen = true;
+      wrap.classList.add("is-pseudo-fullscreen");
+      document.documentElement.classList.add("overflow-hidden");
+      syncFsUI();
+    }
+    function exitPseudoFullscreen() {
+      const wrap = document.getElementById("player-shell-wrap");
+      state.pseudoFullscreen = false;
+      wrap.classList.remove("is-pseudo-fullscreen");
+      document.documentElement.classList.remove("overflow-hidden");
+      syncFsUI();
+    }
+    async function toggleFullscreen() {
+      const wrap = document.getElementById("player-shell-wrap");
+      if (state.pseudoFullscreen) { exitPseudoFullscreen(); return; }
+      if (getFsEl()) {
+        try { await (document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen)?.call(document); } catch {}
+        syncFsUI();
+        return;
+      }
+      const req = wrap.requestFullscreen || wrap.webkitRequestFullscreen || wrap.msRequestFullscreen;
+      if (req) {
+        try { await req.call(wrap); syncFsUI(); return; } catch {}
+      }
+      enterPseudoFullscreen();
+    }
+
+    function copyShareLink() {
+      if (!state.currentMeta) return;
+      const u = new URL(window.location.href);
+      u.searchParams.set("watch", state.currentMeta.id);
+      u.searchParams.set("type", state.currentMeta.type || "movie");
+      const ta = document.createElement("textarea");
+      ta.value = u.toString();
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      showToast("Share link copied");
+    }
+
+    function closeModal() {
+      closePlayerOverflow();
+      if (state.pseudoFullscreen) exitPseudoFullscreen();
+      if (getFsEl()) (document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen)?.call(document).catch(() => {});
+      document.getElementById("player-modal").classList.add("hidden");
+      document.getElementById("vf-iframe").src = "about:blank";
+      document.body.classList.remove("overflow-hidden");
+      if (state.lastWatched) showMiniResume();
+      renderRightRail();
+    }
+
+    // Recents & Watchlist (Single Default Bucket)
+    function saveRecent(meta, season, episode) {
+      const list = readStore(KEYS.recent, []).filter(x => x.id !== meta.id);
+      const item = { id: meta.id, type: meta.type || "movie", name: meta.name, poster: meta.poster || "", releaseInfo: meta.releaseInfo || "", season, episode, progress: 22 };
+      list.unshift(item);
+      state.lastWatched = item;
+      writeStore(KEYS.recent, list.slice(0, 20));
+      renderRightRail();
+    }
+    function toggleMyList(item) {
+      let list = readStore(KEYS.mylist, []);
+      const exists = list.some(x => x.id === item.id);
+      list = exists ? list.filter(x => x.id !== item.id) : [item, ...list];
+      writeStore(KEYS.mylist, list);
+      showToast(exists ? "Removed from Watchlist" : "Added to Watchlist");
+      if (state.activeTab === "mylist") renderActiveTab();
+      if (state.heroPool[state.heroIndex]?.id === item.id) renderHero(state.heroPool[state.heroIndex]);
+    }
+    function clearAllRecent() { writeStore(KEYS.recent, []); state.lastWatched = null; dismissMiniResume(); renderRightRail(); renderActiveTab(); }
+    function clearAllWatchlist() { writeStore(KEYS.mylist, []); renderActiveTab(); }
+
+    function showMiniResume() {
+      if (!state.lastWatched) return;
+      const lw = state.lastWatched;
+      document.getElementById("mini-resume-poster").src = lw.poster || FALLBACK_POSTER;
+      document.getElementById("mini-resume-title").textContent = lw.name;
+      document.getElementById("mini-resume-play").onclick = () => { dismissMiniResume(); openModal(lw.type, lw.id, lw.season, lw.episode); };
+      document.getElementById("mini-resume-bar").classList.remove("hidden");
+    }
+    function dismissMiniResume() {
+      document.getElementById("mini-resume-bar").classList.add("hidden");
+    }
+
+    // Command Palette
+    function renderCmdQuickActions() {
+      document.getElementById("cmd-results").innerHTML = `
+        <p class="px-3 pt-1 pb-2 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Quick Actions</p>
+        <button data-cmd-item onclick="closeCommandPalette();switchTab('movies')" class="cmd-item w-full px-3 py-2.5 rounded-xl text-left text-sm text-zinc-200 hover:bg-white/10">Browse Popular Movies</button>
+        <button data-cmd-item onclick="closeCommandPalette();switchTab('series')" class="cmd-item w-full px-3 py-2.5 rounded-xl text-left text-sm text-zinc-200 hover:bg-white/10">Browse Binge-Worthy Series</button>
+        <button data-cmd-item onclick="closeCommandPalette();switchTab('mylist')" class="cmd-item w-full px-3 py-2.5 rounded-xl text-left text-sm text-zinc-200 hover:bg-white/10">Open Watchlist</button>
+        <button data-cmd-item onclick="closeCommandPalette();openSettingsModal()" class="cmd-item w-full px-3 py-2.5 rounded-xl text-left text-sm text-zinc-200 hover:bg-white/10">Open Settings</button>
+      `;
+      state.cmdActiveIndex = -1;
+    }
+    function openCommandPalette() {
+      document.getElementById("cmd-palette").classList.remove("hidden");
+      const inp = document.getElementById("cmd-input");
+      inp.value = "";
+      renderCmdQuickActions();
+      inp.focus();
+    }
+    function closeCommandPalette() {
+      document.getElementById("cmd-palette").classList.add("hidden");
+    }
+
+    function bindEvents() {
+      enableHeroSwipe(document.getElementById("hero-section"));
+
+      const cmdInput = document.getElementById("cmd-input");
+      cmdInput.addEventListener("input", e => {
+        const q = e.target.value.trim();
+        clearTimeout(state.cmdTimer);
+        if (!q) { renderCmdQuickActions(); return; }
+        state.cmdTimer = setTimeout(async () => {
+          const safe = u => fetchJSON(u).then(d => Array.isArray(d?.metas) ? d.metas : []).catch(() => []);
+          const [m, s] = await Promise.all([
+            safe(`${CINEMETA}/catalog/movie/top/search=${encodeURIComponent(q)}.json`),
+            safe(`${CINEMETA}/catalog/series/top/search=${encodeURIComponent(q)}.json`)
+          ]);
+          const results = [...m.slice(0, 6), ...s.slice(0, 6)];
+          state.cmdActiveIndex = -1;
+          document.getElementById("cmd-results").innerHTML = results.length ? results.map(r => `
+            <button data-cmd-item onclick="closeCommandPalette();openModal('${r.type || "movie"}','${r.id}',1,1)" class="cmd-item w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/10 text-left">
+              <img src="${r.poster || FALLBACK_POSTER}" class="w-10 h-14 rounded-lg object-cover shrink-0" onerror="this.src='${FALLBACK_POSTER}'" />
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-white truncate">${escapeHtml(r.name)}</p>
+                <p class="text-xs text-zinc-400">${escapeHtml(r.releaseInfo || r.type || "")}</p>
+              </div>
+            </button>`).join("") : `<p class="text-xs text-zinc-500 text-center py-8">No results for "${escapeHtml(q)}".</p>`;
+        }, 250);
+      });
+
+      window.addEventListener("click", e => {
+        const menu = document.getElementById("player-overflow-menu");
+        if (menu && !menu.classList.contains("hidden") && !e.target.closest("#player-overflow-menu") && !e.target.closest('[aria-label="More options"]')) {
+          closePlayerOverflow();
+        }
+      });
+
+      window.addEventListener("keydown", e => {
+        const tag = (e.target?.tagName || "").toLowerCase();
+        const typing = tag === "input" || tag === "textarea";
+        const cmdOpen = !document.getElementById("cmd-palette").classList.contains("hidden");
+
+        if (cmdOpen && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+          e.preventDefault();
+          const items = [...document.querySelectorAll("#cmd-results [data-cmd-item]")];
+          if (!items.length) return;
+          state.cmdActiveIndex = (state.cmdActiveIndex + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+          items.forEach((el, i) => el.classList.toggle("bg-white/10", i === state.cmdActiveIndex));
+          items[state.cmdActiveIndex].scrollIntoView({ block: "nearest" });
+          return;
+        }
+        if (cmdOpen && e.key === "Enter" && state.cmdActiveIndex >= 0) {
+          const items = [...document.querySelectorAll("#cmd-results [data-cmd-item]")];
+          items[state.cmdActiveIndex]?.click();
+          return;
+        }
+
+        if (e.key === "Escape") {
+          if (state.pseudoFullscreen) { exitPseudoFullscreen(); return; }
+          closeCommandPalette(); closeSettingsModal(); closeModal();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCommandPalette(); }
+        if (!typing && e.key === "/" && document.getElementById("player-modal").classList.contains("hidden")) {
+          e.preventDefault(); openCommandPalette();
+        }
+        if (!typing && e.key.toLowerCase() === "f" && !document.getElementById("player-modal").classList.contains("hidden")) {
+          e.preventDefault(); toggleFullscreen();
+        }
+      });
+
+      ["fullscreenchange", "webkitfullscreenchange", "msfullscreenchange"].forEach(ev => document.addEventListener(ev, syncFsUI));
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
